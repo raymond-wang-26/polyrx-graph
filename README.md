@@ -38,7 +38,7 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 | Visualization | `@xyflow/react` (React Flow) + Recharts (severity summary chart) |
 | Validation | `zod` |
 | AI Integration | Google Gemini Flash via `@google/genai` (server-side API route, structured JSON output) |
-| Public APIs (free, no key) | **RxNorm REST API** (drug name normalization / RxCUI) & **OpenFDA Drug Label API** (interactions/warnings) |
+| Public APIs (free, no key) | **NIH RxTerms / RxNorm REST APIs** (autocomplete & normalization / RxCUI) & **OpenFDA Drug Label API** (interactions/warnings) |
 | Caching (optional) | In-memory LRU map / Upstash Redis for free-tier rate-limit protection |
 | Hosting | Vercel (zero-config Next.js) |
 
@@ -51,15 +51,25 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 - **Web name verdict:** `PolyRx` (drop `Graph` in URLs, e.g. `polyrx.vercel.app`) is short and punchy, though pharmacy-insider leaning. Check `Rx` trademark conflicts before any commercial launch.
 
 ## Quickstart (Local & Remote)
-1. Follow [IMPLEMENTATION.md](./IMPLEMENTATION.md) to scaffold the Next.js app in this directory (or a dedicated repo).
-2. Add `GEMINI_API_KEY` to `.env.local` (see `.env.example` template inside `IMPLEMENTATION.md`).
-3. Run locally:
+1. Copy the environment template:
+   ```bash
+   cp .env.example .env.local
+   ```
+   - Set `GEMINI_API_KEY` for live **OpenFDA + Gemini Flash** analysis.
+   - Or leave `GEMINI_API_KEY` blank / set `DEMO_MODE=true` to explore the built-in curated Sample Stack presets immediately.
+2. Install dependencies & run locally:
    ```bash
    npm install
    npm run dev
    ```
-   Open `http://localhost:3000` and verify with a sample medication stack.
-4. Deploy remotely to Vercel via GitHub or `vercel --prod` after setting `GEMINI_API_KEY` in project environment variables.
+   Open `http://localhost:3000` and click any **Sample Stack** preset (or enter 2–10 medications/supplements).
+3. Verify locally:
+   ```bash
+   npm run typecheck
+   npm run lint
+   npm run build
+   ```
+4. Deploy remotely to Vercel via GitHub or `vercel --prod` after setting `GEMINI_API_KEY` (and optional `OPENFDA_API_KEY`) in project environment variables.
 
 ## Disclaimer
 > **Educational POC Only:** PolyRx Graph is an informational visualization project built on public drug labels and AI summarization. It does **not** provide medical advice, diagnosis, or guaranteed interaction completeness. Always consult a licensed pharmacist or physician before changing medications.

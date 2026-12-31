@@ -297,7 +297,10 @@ export function DrugInputBar({
             {items.length > 0 && (
               <button
                 type="button"
-                onClick={() => onItemsChange([])}
+                onClick={() => {
+                  onItemsChange([]);
+                  onContextChange([]);
+                }}
                 className="ml-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline cursor-pointer"
               >
                 Clear all

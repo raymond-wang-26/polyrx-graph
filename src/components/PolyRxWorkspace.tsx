@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   FileText,
@@ -20,13 +21,33 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SAMPLE_PRESETS } from "@/lib/samples";
 import type { AnalyzeApiResponse, InteractionPair } from "@/lib/schemas";
 import { SEVERITY_META } from "@/lib/severity";
 
+function parseInitialParam(raw: string | null, max: number): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const list: string[] = [];
+  for (const part of raw.split(",")) {
+    const cleaned = part.trim();
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push(cleaned);
+    if (list.length >= max) break;
+  }
+  return list;
+}
+
 export function PolyRxWorkspace() {
-  const [items, setItems] = useState<string[]>(SAMPLE_PRESETS[0].items);
-  const [context, setContext] = useState<string[]>(SAMPLE_PRESETS[0].context);
+  const searchParams = useSearchParams();
+  const [items, setItems] = useState<string[]>(() =>
+    parseInitialParam(searchParams.get("add"), 10)
+  );
+  const [context, setContext] = useState<string[]>(() =>
+    parseInitialParam(searchParams.get("context"), 6)
+  );
   const [analysis, setAnalysis] = useState<AnalyzeApiResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Background,
   BackgroundVariant,
+  ConnectionMode,
   Controls,
   Handle,
   MarkerType,
@@ -14,7 +15,7 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
-import { MousePointerClick } from "lucide-react";
+import { Eye, EyeOff, MousePointerClick } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { AnalysisNode, InteractionPair } from "@/lib/schemas";
 import { NODE_TYPE_LABELS, SEVERITY_META, SEVERITY_ORDER } from "@/lib/severity";
@@ -49,30 +50,32 @@ function DrugCardNode({ data }: NodeProps<DrugFlowNode>) {
   return (
     <div
       className={cn(
-        "relative w-[184px] rounded-xl border-2 bg-card px-3.5 py-3 shadow-md transition-shadow hover:shadow-lg",
+        "relative w-[192px] rounded-xl border-2 bg-card px-3.5 py-3 shadow-md transition-shadow hover:shadow-lg",
         ringClass
       )}
     >
       <Handle
-        type="target"
+        id="top"
+        type="source"
         position={Position.Top}
         className="!h-2 !w-2 !border-0 !bg-teal-500/60"
       />
       <Handle
+        id="right"
+        type="source"
+        position={Position.Right}
+        className="!h-2 !w-2 !border-0 !bg-teal-500/60"
+      />
+      <Handle
+        id="bottom"
         type="source"
         position={Position.Bottom}
         className="!h-2 !w-2 !border-0 !bg-teal-500/60"
       />
       <Handle
-        type="target"
         id="left"
-        position={Position.Left}
-        className="!h-2 !w-2 !border-0 !bg-teal-500/60"
-      />
-      <Handle
         type="source"
-        id="right"
-        position={Position.Right}
+        position={Position.Left}
         className="!h-2 !w-2 !border-0 !bg-teal-500/60"
       />
 
@@ -102,6 +105,22 @@ const nodeTypes = {
   drug: DrugCardNode,
 };
 
+function pickClosestHandles(
+  sourcePos: { x: number; y: number },
+  targetPos: { x: number; y: number }
+): { sourceHandle: string; targetHandle: string } {
+  const dx = targetPos.x - sourcePos.x;
+  const dy = targetPos.y - sourcePos.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return dx >= 0
+      ? { sourceHandle: "right", targetHandle: "left" }
+      : { sourceHandle: "left", targetHandle: "right" };
+  }
+  return dy >= 0
+    ? { sourceHandle: "bottom", targetHandle: "top" }
+    : { sourceHandle: "top", targetHandle: "bottom" };
+}
+
 interface InteractionGraphProps {
   nodes: AnalysisNode[];
   edges: InteractionPair[];
@@ -115,12 +134,24 @@ export function InteractionGraph({
   selectedEdge,
   onSelectEdge,
 }: InteractionGraphProps) {
+  const hasActionableEdges = useMemo(
+    () => edges.some((e) => e.severity !== "none_known"),
+    [edges]
+  );
+  const [showNoneLinks, setShowNoneLinks] = useState(false);
+
+  const visibleNoneLinks = showNoneLinks || !hasActionableEdges;
+  const noneEdgeCount = useMemo(
+    () => edges.filter((e) => e.severity === "none_known").length,
+    [edges]
+  );
+
   const { flowNodes, flowEdges } = useMemo(() => {
     const count = Math.max(nodes.length, 1);
-    const radiusX = count <= 3 ? 210 : count <= 5 ? 260 : 320;
-    const radiusY = count <= 3 ? 135 : count <= 5 ? 175 : 220;
-    const centerX = 360;
-    const centerY = 230;
+    const radiusX = count <= 2 ? 220 : count <= 4 ? 260 : 340;
+    const radiusY = count <= 2 ? 0 : count <= 4 ? 175 : 225;
+    const centerX = 380;
+    const centerY = 240;
 
     const counts = new Map<string, number>();
     const maxRank = new Map<string, number>();
@@ -133,14 +164,22 @@ export function InteractionGraph({
       maxRank.set(edge.target, Math.max(maxRank.get(edge.target) ?? 0, rank));
     }
 
+    const positionById = new Map<string, { x: number; y: number }>();
+
     const builtNodes: DrugFlowNode[] = nodes.map((node, index) => {
-      const angle = (2 * Math.PI * index) / count - Math.PI / 2;
+      const angle =
+        count === 2
+          ? index * Math.PI
+          : (2 * Math.PI * index) / count - Math.PI / 2;
+      const cx = centerX + Math.cos(angle) * radiusX;
+      const cy = centerY + Math.sin(angle) * radiusY;
+      positionById.set(node.id, { x: cx, y: cy });
       return {
         id: node.id,
         type: "drug",
         position: {
-          x: centerX + Math.cos(angle) * radiusX - 92,
-          y: centerY + Math.sin(angle) * radiusY - 40,
+          x: cx - 96,
+          y: cy - 42,
         },
         data: {
           node,
@@ -154,8 +193,16 @@ export function InteractionGraph({
 
     const builtEdges: Edge[] = edges
       .filter((e) => nodeLookup.has(e.source) && nodeLookup.has(e.target))
+      .filter((e) => visibleNoneLinks || e.severity !== "none_known")
       .map((edge, idx) => {
         const meta = SEVERITY_META[edge.severity];
+        const sourcePos = positionById.get(edge.source) ?? { x: 0, y: 0 };
+        const targetPos = positionById.get(edge.target) ?? { x: 0, y: 0 };
+        const { sourceHandle, targetHandle } = pickClosestHandles(
+          sourcePos,
+          targetPos
+        );
+
         const isSelected =
           selectedEdge &&
           ((selectedEdge.source === edge.source &&
@@ -167,6 +214,8 @@ export function InteractionGraph({
           id: `e-${edge.source}-${edge.target}-${idx}`,
           source: edge.source,
           target: edge.target,
+          sourceHandle,
+          targetHandle,
           type: "default",
           animated: edge.severity === "major",
           interactionWidth: 26,
@@ -187,7 +236,7 @@ export function InteractionGraph({
             stroke: meta.hex,
             strokeWidth: isSelected ? meta.strokeWidth + 2 : meta.strokeWidth,
             strokeDasharray: meta.dashed ? "6 4" : undefined,
-            opacity: selectedEdge && !isSelected ? 0.35 : 0.95,
+            opacity: selectedEdge && !isSelected ? 0.3 : 0.95,
             cursor: "pointer",
           },
           markerEnd: {
@@ -201,7 +250,7 @@ export function InteractionGraph({
       });
 
     return { flowNodes: builtNodes, flowEdges: builtEdges };
-  }, [nodes, edges, selectedEdge]);
+  }, [nodes, edges, selectedEdge, visibleNoneLinks]);
 
   const sortedPairs = useMemo(
     () =>
@@ -219,7 +268,7 @@ export function InteractionGraph({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Legend & Hint */}
+      {/* Legend & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
           {SEVERITY_ORDER.map((sev) => (
@@ -232,10 +281,32 @@ export function InteractionGraph({
             </span>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-          <MousePointerClick className="h-3.5 w-3.5" />
-          Click any edge or pair pill to inspect mechanism
-        </span>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {noneEdgeCount > 0 && hasActionableEdges && (
+            <button
+              type="button"
+              onClick={() => setShowNoneLinks((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+            >
+              {showNoneLinks ? (
+                <>
+                  <EyeOff className="h-3.5 w-3.5 text-muted-foreground" />
+                  Hide None ({noneEdgeCount})
+                </>
+              ) : (
+                <>
+                  <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  Show None ({noneEdgeCount})
+                </>
+              )}
+            </button>
+          )}
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <MousePointerClick className="h-3.5 w-3.5" />
+            Click any edge or pair pill to inspect
+          </span>
+        </div>
       </div>
 
       {/* Canvas */}
@@ -244,11 +315,11 @@ export function InteractionGraph({
           nodes={flowNodes}
           edges={flowEdges}
           nodeTypes={nodeTypes}
+          connectionMode={ConnectionMode.Loose}
           fitView
-          fitViewOptions={{ padding: 0.24 }}
+          fitViewOptions={{ padding: 0.25 }}
           minZoom={0.4}
           maxZoom={1.8}
-          proOptions={{ hideAttribution: true }}
           onEdgeClick={(_, edge) => {
             const pair = (edge.data as { pair?: InteractionPair } | undefined)
               ?.pair;

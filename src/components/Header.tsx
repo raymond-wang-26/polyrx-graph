@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
   BellRing,
   BookOpen,
+  Info,
   Moon,
   Network,
   Pill,
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/drugs", label: "Drug Library", icon: Pill },
   { href: "/alerts", label: "Safety Alerts", icon: BellRing },
   { href: "/guides", label: "Guides", icon: BookOpen },
+  { href: "/about", label: "About PolyRx", icon: Info },
 ] as const;
 
 function readPreferredDark(): boolean {

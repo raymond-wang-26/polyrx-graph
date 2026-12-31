@@ -25,7 +25,8 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 - **Side-panel clinical inspector:** Clicking any edge reveals the grounded OpenFDA label excerpt, Gemini mechanism summary (e.g., metabolic/pharmacodynamic link), practical timing notes, and source citations.
 - **Exportable summary brief:** Clean copy/print view of key flags and doctor questions.
 - **Duplicate active ingredient detector:** Resolves brand names to generic active ingredients via RxNorm (`tty=IN`) and flags overlapping products (e.g., `Motrin + Advil` → both contain **Ibuprofen**).
-- **Drug & Supplement Reference Library (`/drugs`):** Searchable A–Z directory of 100+ curated prescription, OTC, and supplement profiles—plus **live NIH/FDA lookup (`/drugs/lookup`)** for any U.S. medication—enriched with **NIH MedlinePlus Connect**, **DailyMed FDA labels**, OpenFDA label sections, and **OpenFDA FAERS** top reported adverse events.
+- **Drug & Supplement Reference Library (`/drugs`):** Searchable A–Z directory of 290+ curated prescription, OTC, and supplement profiles—plus **live NIH/FDA lookup (`/drugs/lookup`)** for any U.S. medication—enriched with **NIH MedlinePlus Connect**, **DailyMed FDA labels**, OpenFDA label sections, and **OpenFDA FAERS** top reported adverse events.
+- **About PolyRx (`/about`):** Site overview, step-by-step usage guide, data-source grounding table, privacy posture, and safety limitations.
 - **FDA Safety Alerts & Recalls (`/alerts`):** Live cached feed aggregating **FDA MedWatch RSS** safety alerts and **OpenFDA Drug Enforcement** recall notices with Class I/II/III filtering.
 - **Medication Safety Guides & Wiki (`/guides`):** 6 plain-English reference guides covering CYP450 enzymes, Rx + herbal supplement risks, OTC double-dosing, FDA labels vs. FAERS, pharmacist review questions, and a pharmacology glossary.
 

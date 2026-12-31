@@ -43,7 +43,7 @@ const PILLARS = [
     icon: Pill,
     title: "Drug & Supplement Library",
     description:
-      "Browse 250+ curated Rx, OTC, and supplement profiles with A–Z filtering—or look up any U.S. FDA/NIH medication live with MedlinePlus, DailyMed, and FAERS reports.",
+      "Browse 290+ curated Rx, OTC, and supplement profiles with A–Z filtering—or look up any U.S. FDA/NIH medication live with MedlinePlus, DailyMed, and FAERS reports.",
     cta: "Browse Library",
   },
   {

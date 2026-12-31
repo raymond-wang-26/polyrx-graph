@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Database, Loader2, Network, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -19,11 +20,13 @@ import { NODE_TYPE_LABELS } from "@/lib/severity";
 import { cn } from "@/lib/utils";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const PAGE_SIZE = 36;
 
 export function DrugLibraryView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | NodeType>("all");
   const [letter, setLetter] = useState<string>("ALL");
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
   const [liveHits, setLiveHits] = useState<NormalizeSuggestion[]>([]);
   const [liveLoading, setLiveLoading] = useState(false);
 
@@ -114,6 +117,7 @@ export function DrugLibraryView() {
           onValueChange={(v) => {
             setFilter(v as "all" | NodeType);
             setLetter("ALL");
+            setVisibleCount(PAGE_SIZE);
           }}
         >
           <TabsList>
@@ -133,6 +137,7 @@ export function DrugLibraryView() {
             onChange={(e) => {
               const next = e.target.value;
               setQuery(next);
+              setVisibleCount(PAGE_SIZE);
               if (next.trim().length < 2) {
                 setLiveHits([]);
                 setLiveLoading(false);
@@ -153,7 +158,10 @@ export function DrugLibraryView() {
         >
           <button
             type="button"
-            onClick={() => setLetter("ALL")}
+            onClick={() => {
+              setLetter("ALL");
+              setVisibleCount(PAGE_SIZE);
+            }}
             className={cn(
               "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
               letter === "ALL"
@@ -170,7 +178,10 @@ export function DrugLibraryView() {
                 key={ch}
                 type="button"
                 disabled={!enabled}
-                onClick={() => setLetter(ch)}
+                onClick={() => {
+                  setLetter(ch);
+                  setVisibleCount(PAGE_SIZE);
+                }}
                 className={cn(
                   "h-7 w-7 rounded-md text-xs font-medium transition-colors",
                   !enabled && "opacity-30 cursor-not-allowed",
@@ -188,7 +199,11 @@ export function DrugLibraryView() {
       )}
 
       <div className="text-xs text-muted-foreground">
-        Showing <strong className="text-foreground">{filtered.length}</strong>{" "}
+        Showing{" "}
+        <strong className="text-foreground">
+          {Math.min(visibleCount, filtered.length)}
+        </strong>{" "}
+        of <strong className="text-foreground">{filtered.length}</strong>{" "}
         {filtered.length === 1 ? "profile" : "profiles"}
         {letter !== "ALL" && !query.trim() && ` starting with "${letter}"`}
       </div>
@@ -202,8 +217,9 @@ export function DrugLibraryView() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((drug) => (
+        <>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, visibleCount).map((drug) => (
             <Card
               key={drug.slug}
               className="flex flex-col justify-between transition-shadow hover:shadow-md"
@@ -266,7 +282,28 @@ export function DrugLibraryView() {
               </CardContent>
             </Card>
           ))}
-        </div>
+          </div>
+
+          {filtered.length > visibleCount && (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+              >
+                Show more ({filtered.length - visibleCount} remaining)
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setVisibleCount(filtered.length)}
+              >
+                Show all ({filtered.length})
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
       {/* Live NIH / FDA Database Lookup for ANY medication */}

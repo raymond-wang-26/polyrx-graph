@@ -1,3 +1,4 @@
+import { EXTENDED_DRUG_CATALOG } from "@/lib/drugs-extended";
 import { EXTRA_DRUG_CATALOG } from "@/lib/drugs-extra";
 import type { NodeType } from "@/lib/schemas";
 
@@ -384,7 +385,11 @@ const CORE_DRUG_CATALOG: DrugProfile[] = [
   },
 ];
 
-export const DRUG_CATALOG: DrugProfile[] = [...CORE_DRUG_CATALOG, ...EXTRA_DRUG_CATALOG];
+export const DRUG_CATALOG: DrugProfile[] = [
+  ...CORE_DRUG_CATALOG,
+  ...EXTRA_DRUG_CATALOG,
+  ...EXTENDED_DRUG_CATALOG,
+];
 
 export function getDrugBySlug(slug: string): DrugProfile | undefined {
   return DRUG_CATALOG.find((d) => d.slug === slug.toLowerCase());

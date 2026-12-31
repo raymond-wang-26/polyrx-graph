@@ -3,7 +3,7 @@ import { GuidesIndexView } from "@/components/GuidesIndexView";
 import { Header } from "@/components/Header";
 
 export const metadata = {
-  title: "Safety Guides & Wiki — PolyRx Graph",
+  title: "Safety Guides & Wiki — PolyRx",
   description:
     "Plain-English medication safety guides covering CYP450, supplement risks, OTC double-dosing, and FDA labels.",
 };

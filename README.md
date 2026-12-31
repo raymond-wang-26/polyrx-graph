@@ -1,4 +1,4 @@
-# PolyRx Graph — Drug Interaction & Hidden Correlation Explorer
+# PolyRx — Medication Safety & Interaction Explorer
 
 > An interactive, text-first healthcare + AI web app that turns a list of medications and supplements into a visual interaction graph grounded in **RxNorm** and **OpenFDA**, with **Google Gemini (free tier)** explaining mechanisms, severity, and questions to discuss with a pharmacist or doctor.
 
@@ -76,4 +76,4 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 4. Deploy remotely to Vercel via GitHub or `vercel --prod` after setting `GEMINI_API_KEY` (and optional `OPENFDA_API_KEY`) in project environment variables.
 
 ## Disclaimer
-> **Educational POC Only:** PolyRx Graph is an informational visualization project built on public drug labels and AI summarization. It does **not** provide medical advice, diagnosis, or guaranteed interaction completeness. Always consult a licensed pharmacist or physician before changing medications.
+> **Educational POC Only:** PolyRx is an informational visualization project built on public drug labels and AI summarization. It does **not** provide medical advice, diagnosis, or guaranteed interaction completeness. Always consult a licensed pharmacist or physician before changing medications.

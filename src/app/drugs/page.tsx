@@ -3,7 +3,7 @@ import { DrugLibraryView } from "@/components/DrugLibraryView";
 import { Header } from "@/components/Header";
 
 export const metadata = {
-  title: "Drug Library — PolyRx Graph",
+  title: "Drug Library — PolyRx",
   description:
     "Searchable reference library of common prescription drugs, OTC medications, and herbal supplements.",
 };

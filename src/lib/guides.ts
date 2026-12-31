@@ -65,7 +65,7 @@ export const SAFETY_GUIDES: SafetyGuide[] = [
       },
       {
         id: "key-families",
-        heading: "The 4 enzymes you will see most often in PolyRx Graph",
+        heading: "The 4 enzymes you will see most often in PolyRx",
         paragraphs: ["When inspecting an interaction drawer, these four show up repeatedly:"],
         bullets: [
           "CYP3A4 — processes statins (Atorvastatin), Trazodone, many blood-pressure meds; induced by St. John's Wort.",
@@ -163,7 +163,7 @@ export const SAFETY_GUIDES: SafetyGuide[] = [
           "Warnings: Check kidney, liver, stomach-bleeding, and blood-pressure warnings against your existing prescriptions.",
         ],
         callout: {
-          title: "PolyRx Graph automatically checks exact ingredient overlap",
+          title: "PolyRx automatically checks exact ingredient overlap",
           body: "When you enter two brands sharing the same RxNorm active ingredient (like Motrin + Advil), the Explorer highlights a red Duplicate Active Ingredient banner above your graph.",
         },
       },
@@ -191,7 +191,7 @@ export const SAFETY_GUIDES: SafetyGuide[] = [
         id: "label-vs-faers",
         heading: "FDA Drug Label vs. FAERS Reports",
         paragraphs: [
-          "PolyRx Graph pulls from two distinct FDA sources that answer different questions:",
+          "PolyRx pulls from two distinct FDA sources that answer different questions:",
         ],
         bullets: [
           "FDA Drug Label (Structured Product Label): Vetted sections like Drug Interactions, Warnings and Cautions, and Clinical Pharmacology. Shown inside pair inspection excerpts.",
@@ -251,7 +251,7 @@ export const SAFETY_GUIDES: SafetyGuide[] = [
     category: "Mechanisms",
     readingTime: "3 min read",
     summary:
-      "Quick definitions for the clinical terms used across PolyRx Graph's interaction edges, inspector drawers, and drug profiles.",
+      "Quick definitions for the clinical terms used across PolyRx's interaction edges, inspector drawers, and drug profiles.",
     keyTakeaways: [
       "Pharmacokinetics (PK) = what the body does to the drug (absorption, metabolism, excretion).",
       "Pharmacodynamics (PD) = what the drug does to the body (additive sedation, bleeding, blood pressure).",

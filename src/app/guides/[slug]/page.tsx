@@ -27,9 +27,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const guide = getGuideBySlug(slug);
-  if (!guide) return { title: "Guide Not Found — PolyRx Graph" };
+  if (!guide) return { title: "Guide Not Found — PolyRx" };
   return {
-    title: `${guide.title} — PolyRx Graph`,
+    title: `${guide.title} — PolyRx`,
     description: guide.summary,
   };
 }

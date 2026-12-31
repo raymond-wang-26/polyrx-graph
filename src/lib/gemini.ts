@@ -100,7 +100,7 @@ export async function analyzeWithGemini(
     };
   });
 
-  const systemInstruction = `You are a pharmacology research assistant powering PolyRx Graph, an educational drug and supplement interaction explorer.
+  const systemInstruction = `You are a pharmacology research assistant powering PolyRx, an educational drug and supplement interaction explorer.
 
 Rules:
 1. Return strictly valid JSON matching the requested schema.

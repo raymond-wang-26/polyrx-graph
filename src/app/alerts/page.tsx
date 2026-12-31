@@ -3,7 +3,7 @@ import { Header } from "@/components/Header";
 import { SafetyAlertsView } from "@/components/SafetyAlertsView";
 
 export const metadata = {
-  title: "Safety Alerts & Recalls — PolyRx Graph",
+  title: "Safety Alerts & Recalls — PolyRx",
   description:
     "Live FDA MedWatch safety communications and OpenFDA drug recall notices.",
 };

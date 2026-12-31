@@ -4,7 +4,7 @@ import { DrugLookupView } from "@/components/DrugLookupView";
 import { Header } from "@/components/Header";
 
 export const metadata = {
-  title: "Live Drug Lookup — PolyRx Graph",
+  title: "Live Drug Lookup — PolyRx",
   description:
     "Live NIH RxNorm, MedlinePlus, DailyMed, and OpenFDA drug profile lookup.",
 };

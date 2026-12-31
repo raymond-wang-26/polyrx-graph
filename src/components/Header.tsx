@@ -78,7 +78,7 @@ export function Header() {
               <Network className="h-5 w-5" />
             </div>
             <span className="text-base font-bold tracking-tight text-foreground">
-              PolyRx Graph
+              PolyRx
             </span>
           </Link>
 

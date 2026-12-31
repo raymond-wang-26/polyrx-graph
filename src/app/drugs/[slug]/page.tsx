@@ -15,9 +15,9 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const drug = getDrugBySlug(slug);
-  if (!drug) return { title: "Drug Not Found — PolyRx Graph" };
+  if (!drug) return { title: "Drug Not Found — PolyRx" };
   return {
-    title: `${drug.name} — Drug Library — PolyRx Graph`,
+    title: `${drug.name} — Drug Library — PolyRx`,
     description: drug.summary,
   };
 }

@@ -55,7 +55,7 @@ export function SummaryBrief({ analysis }: SummaryBriefProps) {
 
   const markdownBrief = useMemo(() => {
     const lines: string[] = [
-      "# PolyRx Graph — Interaction Summary Brief",
+      "# PolyRx — Interaction Summary Brief",
       "",
       `**Items:** ${analysis.nodes.map((n) => n.label).join(", ")}`,
     ];

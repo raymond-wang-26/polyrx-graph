@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PolyRx Graph — Drug & Supplement Interaction Explorer",
+  title: "PolyRx — Medication Safety & Interaction Explorer",
   description:
     "Interactive text-first explorer for medication and supplement interactions grounded in RxNorm, OpenFDA labels, and AI mechanism synthesis.",
 };

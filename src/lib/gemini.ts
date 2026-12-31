@@ -79,7 +79,7 @@ export async function analyzeWithGemini(
     throw new Error("MISSING_GEMINI_API_KEY");
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const ai = new GoogleGenAI({ apiKey });
 
   const normalizedPayload = input.items.map((item) => {

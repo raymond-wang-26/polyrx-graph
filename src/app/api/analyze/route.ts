@@ -19,10 +19,22 @@ function extractErrorNotice(err: unknown): string {
   if (message.includes("429") || /quota|rate.?limit/i.test(message)) {
     return "Gemini free-tier rate limit reached (429). Showing cached demo fixture where available.";
   }
+  if (message.includes("404") || /no longer available|not found/i.test(message)) {
+    return "Configured GEMINI_MODEL is unavailable or deprecated (404). Update GEMINI_MODEL (e.g., gemini-3.5-flash-lite) and restart.";
+  }
+  if (/API_KEY_INVALID|invalid api key|PERMISSION_DENIED|401|403/i.test(message)) {
+    return "GEMINI_API_KEY was rejected by Google AI Studio. Double-check the key in .env.local or deployment secrets.";
+  }
   if (message === "MISSING_GEMINI_API_KEY") {
     return "GEMINI_API_KEY is not configured. Running in demo mode with curated fixtures.";
   }
   return "Live AI synthesis was temporarily unavailable. Showing fallback results.";
+}
+
+function isConfiguredApiKey(raw?: string): boolean {
+  const trimmed = raw?.trim();
+  if (!trimmed) return false;
+  return !/^your_/i.test(trimmed);
 }
 
 export async function POST(req: NextRequest) {
@@ -85,7 +97,7 @@ export async function POST(req: NextRequest) {
   );
 
   const demoMode = process.env.DEMO_MODE?.toLowerCase() === "true";
-  const hasGeminiKey = Boolean(process.env.GEMINI_API_KEY?.trim());
+  const hasGeminiKey = isConfiguredApiKey(process.env.GEMINI_API_KEY);
 
   // Fast path: DEMO_MODE or missing key
   if (demoMode || !hasGeminiKey) {
@@ -162,6 +174,7 @@ export async function POST(req: NextRequest) {
     setCached(cacheKey, response, 1000 * 60 * 60);
     return NextResponse.json(response);
   } catch (err) {
+    console.error("[analyze] Gemini synthesis failed:", err);
     const presetFixture = findPresetFixture(uniqueItems, context);
     const fallbackResult =
       presetFixture ?? buildDemoFallbackResult(uniqueItems, context, sources);

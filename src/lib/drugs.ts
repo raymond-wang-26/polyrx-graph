@@ -1,3 +1,4 @@
+import { EXTRA_DRUG_CATALOG } from "@/lib/drugs-extra";
 import type { NodeType } from "@/lib/schemas";
 
 export interface DrugProfile {
@@ -15,7 +16,7 @@ export interface DrugProfile {
   compareWith: string[];
 }
 
-export const DRUG_CATALOG: DrugProfile[] = [
+const CORE_DRUG_CATALOG: DrugProfile[] = [
   {
     slug: "acetaminophen",
     name: "Acetaminophen",
@@ -382,6 +383,8 @@ export const DRUG_CATALOG: DrugProfile[] = [
     compareWith: ["Levothyroxine"],
   },
 ];
+
+export const DRUG_CATALOG: DrugProfile[] = [...CORE_DRUG_CATALOG, ...EXTRA_DRUG_CATALOG];
 
 export function getDrugBySlug(slug: string): DrugProfile | undefined {
   return DRUG_CATALOG.find((d) => d.slug === slug.toLowerCase());

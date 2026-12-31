@@ -16,15 +16,41 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DRUG_CATALOG } from "@/lib/drugs";
 import type { NodeType } from "@/lib/schemas";
 import { NODE_TYPE_LABELS } from "@/lib/severity";
+import { cn } from "@/lib/utils";
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export function DrugLibraryView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | NodeType>("all");
+  const [letter, setLetter] = useState<string>("ALL");
+
+  const counts = useMemo(
+    () => ({
+      all: DRUG_CATALOG.length,
+      rx: DRUG_CATALOG.filter((d) => d.type === "rx").length,
+      otc: DRUG_CATALOG.filter((d) => d.type === "otc").length,
+      supplement: DRUG_CATALOG.filter((d) => d.type === "supplement").length,
+    }),
+    []
+  );
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    for (const drug of DRUG_CATALOG) {
+      if (filter !== "all" && drug.type !== filter) continue;
+      set.add(drug.name[0]?.toUpperCase() ?? "");
+    }
+    return set;
+  }, [filter]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return DRUG_CATALOG.filter((drug) => {
       if (filter !== "all" && drug.type !== filter) return false;
+      if (!q && letter !== "ALL" && drug.name[0]?.toUpperCase() !== letter) {
+        return false;
+      }
       if (!q) return true;
       return (
         drug.name.toLowerCase().includes(q) ||
@@ -33,7 +59,7 @@ export function DrugLibraryView() {
         drug.summary.toLowerCase().includes(q)
       );
     }).sort((a, b) => a.name.localeCompare(b.name));
-  }, [query, filter]);
+  }, [query, filter, letter]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,8 +68,9 @@ export function DrugLibraryView() {
           Drug &amp; Supplement Reference Library
         </h1>
         <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
-          Browse brand ↔ generic names, metabolic pathways, interaction
-          watch-outs, and live{" "}
+          Browse <strong className="text-foreground">{counts.all}</strong>{" "}
+          curated Rx, OTC, and supplement profiles with brand ↔ generic names,
+          metabolic pathways, and live{" "}
           <strong className="text-foreground">NIH MedlinePlus</strong>,{" "}
           <strong className="text-foreground">DailyMed</strong>, and{" "}
           <strong className="text-foreground">OpenFDA FAERS</strong> data.
@@ -53,13 +80,18 @@ export function DrugLibraryView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
           value={filter}
-          onValueChange={(v) => setFilter(v as "all" | NodeType)}
+          onValueChange={(v) => {
+            setFilter(v as "all" | NodeType);
+            setLetter("ALL");
+          }}
         >
           <TabsList>
-            <TabsTrigger value="all">All ({DRUG_CATALOG.length})</TabsTrigger>
-            <TabsTrigger value="rx">Rx</TabsTrigger>
-            <TabsTrigger value="otc">OTC</TabsTrigger>
-            <TabsTrigger value="supplement">Supplements</TabsTrigger>
+            <TabsTrigger value="all">All ({counts.all})</TabsTrigger>
+            <TabsTrigger value="rx">Rx ({counts.rx})</TabsTrigger>
+            <TabsTrigger value="otc">OTC ({counts.otc})</TabsTrigger>
+            <TabsTrigger value="supplement">
+              Supplements ({counts.supplement})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -68,26 +100,66 @@ export function DrugLibraryView() {
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search generic, brand (e.g., Motrin), or class..."
+            placeholder="Search generic, brand (e.g., Ozempic), or class..."
             className="pl-9"
             aria-label="Search drug library"
           />
         </div>
       </div>
 
+      {/* A–Z Filter Bar */}
+      {!query.trim() && (
+        <div
+          aria-label="Filter by first letter"
+          className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/70 p-2"
+        >
+          <button
+            type="button"
+            onClick={() => setLetter("ALL")}
+            className={cn(
+              "rounded-md px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
+              letter === "ALL"
+                ? "bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+          >
+            All
+          </button>
+          {ALPHABET.map((ch) => {
+            const enabled = availableLetters.has(ch);
+            return (
+              <button
+                key={ch}
+                type="button"
+                disabled={!enabled}
+                onClick={() => setLetter(ch)}
+                className={cn(
+                  "h-7 w-7 rounded-md text-xs font-medium transition-colors",
+                  !enabled && "opacity-30 cursor-not-allowed",
+                  enabled && letter === ch &&
+                    "bg-teal-600 text-white dark:bg-teal-500 dark:text-slate-950 cursor-pointer",
+                  enabled && letter !== ch &&
+                    "text-foreground hover:bg-muted cursor-pointer"
+                )}
+              >
+                {ch}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="text-xs text-muted-foreground">
+        Showing <strong className="text-foreground">{filtered.length}</strong>{" "}
+        {filtered.length === 1 ? "profile" : "profiles"}
+        {letter !== "ALL" && !query.trim() && ` starting with "${letter}"`}
+      </div>
+
       {filtered.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            No drugs matched{" "}
+            No curated entries matched{" "}
             <strong className="text-foreground">&ldquo;{query}&rdquo;</strong>.
-            You can still enter any medication directly in the{" "}
-            <Link
-              href="/"
-              className="font-semibold text-teal-700 hover:underline dark:text-teal-400"
-            >
-              Interaction Explorer
-            </Link>
-            .
           </CardContent>
         </Card>
       ) : (

@@ -24,6 +24,10 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 - **Pairwise matrix heatmap:** Alternate grid view for quick scanning when checking 4–10 items.
 - **Side-panel clinical inspector:** Clicking any edge reveals the grounded OpenFDA label excerpt, Gemini mechanism summary (e.g., metabolic/pharmacodynamic link), practical timing notes, and source citations.
 - **Exportable summary brief:** Clean copy/print view of key flags and doctor questions.
+- **Duplicate active ingredient detector:** Resolves brand names to generic active ingredients via RxNorm (`tty=IN`) and flags overlapping products (e.g., `Motrin + Advil` → both contain **Ibuprofen**).
+- **Drug & Supplement Reference Library (`/drugs`):** Searchable directory of 18 prescription, OTC, and supplement profiles enriched live with **NIH MedlinePlus Connect**, **DailyMed FDA labels**, and **OpenFDA FAERS** top reported adverse events.
+- **FDA Safety Alerts & Recalls (`/alerts`):** Live cached feed aggregating **FDA MedWatch RSS** safety alerts and **OpenFDA Drug Enforcement** recall notices with Class I/II/III filtering.
+- **Medication Safety Guides & Wiki (`/guides`):** 6 plain-English reference guides covering CYP450 enzymes, Rx + herbal supplement risks, OTC double-dosing, FDA labels vs. FAERS, pharmacist review questions, and a pharmacology glossary.
 
 ## Modern UI Design
 - **Aesthetic:** Clean clinical SaaS dashboard (light + dark mode), high-contrast severity pills (`red` / `amber` / `blue` / `slate`).
@@ -38,7 +42,7 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 | Visualization | `@xyflow/react` (React Flow) + Recharts (severity summary chart) |
 | Validation | `zod` |
 | AI Integration | Google Gemini Flash via `@google/genai` (server-side API route, structured JSON output) |
-| Public APIs (free, no key) | **NIH RxTerms / RxNorm REST APIs** (autocomplete & normalization / RxCUI) & **OpenFDA Drug Label API** (interactions/warnings) |
+| Public APIs (free, no key) | **NIH RxTerms / RxNorm REST APIs** (autocomplete, normalization & active ingredients), **OpenFDA** (Drug Labels, Enforcement Recalls & FAERS), **FDA MedWatch RSS**, **NIH MedlinePlus Connect**, & **DailyMed REST v2** |
 | Caching (optional) | In-memory LRU map / Upstash Redis for free-tier rate-limit protection |
 | Hosting | Vercel (zero-config Next.js) |
 
@@ -55,7 +59,7 @@ Patients managing multiple prescriptions and supplements—along with caregivers
    ```bash
    cp .env.example .env.local
    ```
-   - Set `GEMINI_API_KEY` for live **OpenFDA + Gemini Flash** analysis.
+   - Set `GEMINI_API_KEY` (and `GEMINI_MODEL=gemini-3.5-flash-lite`) for live **OpenFDA + Gemini Flash** analysis.
    - Or leave `GEMINI_API_KEY` blank / set `DEMO_MODE=true` to explore the built-in curated Sample Stack presets immediately.
 2. Install dependencies & run locally:
    ```bash

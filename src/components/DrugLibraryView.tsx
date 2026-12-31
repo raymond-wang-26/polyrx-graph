@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowRight, Network, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Database, Loader2, Network, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DRUG_CATALOG } from "@/lib/drugs";
-import type { NodeType } from "@/lib/schemas";
+import type { NodeType, NormalizeSuggestion } from "@/lib/schemas";
 import { NODE_TYPE_LABELS } from "@/lib/severity";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,39 @@ export function DrugLibraryView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | NodeType>("all");
   const [letter, setLetter] = useState<string>("ALL");
+  const [liveHits, setLiveHits] = useState<NormalizeSuggestion[]>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLiveLoading(true);
+      try {
+        const res = await fetch(
+          `/api/normalize?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as {
+            suggestions: NormalizeSuggestion[];
+          };
+          setLiveHits(data.suggestions ?? []);
+        }
+      } catch {
+        // Ignore aborted or transient fetch errors
+      } finally {
+        setLiveLoading(false);
+      }
+    }, 260);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
   const counts = useMemo(
     () => ({
@@ -69,11 +102,9 @@ export function DrugLibraryView() {
         </h1>
         <p className="max-w-3xl text-sm text-muted-foreground sm:text-base">
           Browse <strong className="text-foreground">{counts.all}</strong>{" "}
-          curated Rx, OTC, and supplement profiles with brand ↔ generic names,
-          metabolic pathways, and live{" "}
-          <strong className="text-foreground">NIH MedlinePlus</strong>,{" "}
-          <strong className="text-foreground">DailyMed</strong>, and{" "}
-          <strong className="text-foreground">OpenFDA FAERS</strong> data.
+          curated Rx, OTC, and supplement profiles—or search{" "}
+          <strong className="text-foreground">any U.S. medication</strong>{" "}
+          live via NIH RxTerms &amp; OpenFDA.
         </p>
       </section>
 
@@ -99,8 +130,15 @@ export function DrugLibraryView() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search generic, brand (e.g., Ozempic), or class..."
+            onChange={(e) => {
+              const next = e.target.value;
+              setQuery(next);
+              if (next.trim().length < 2) {
+                setLiveHits([]);
+                setLiveLoading(false);
+              }
+            }}
+            placeholder="Search any drug (e.g., Tacrolimus, Ozempic, Eliquis)..."
             className="pl-9"
             aria-label="Search drug library"
           />
@@ -157,9 +195,10 @@ export function DrugLibraryView() {
 
       {filtered.length === 0 ? (
         <Card className="border-dashed">
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
             No curated entries matched{" "}
-            <strong className="text-foreground">&ldquo;{query}&rdquo;</strong>.
+            <strong className="text-foreground">&ldquo;{query}&rdquo;</strong>
+            —check the live NIH / FDA lookup results below.
           </CardContent>
         </Card>
       ) : (
@@ -228,6 +267,56 @@ export function DrugLibraryView() {
             </Card>
           ))}
         </div>
+      )}
+
+      {/* Live NIH / FDA Database Lookup for ANY medication */}
+      {query.trim().length >= 2 && (
+        <Card className="border-teal-200/70 bg-teal-50/30 dark:border-teal-500/25 dark:bg-teal-950/15">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                Live NIH / FDA Database Matches for &ldquo;{query.trim()}&rdquo;
+              </CardTitle>
+              {liveLoading && (
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              )}
+            </div>
+            <CardDescription className="text-xs">
+              Can&apos;t find a drug in the curated list? Open a live monograph
+              pulled directly from RxNorm, OpenFDA labels, DailyMed,
+              MedlinePlus, and FAERS.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {liveHits.length === 0 && !liveLoading ? (
+              <Link
+                href={`/drugs/lookup?name=${encodeURIComponent(query.trim())}`}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-400"
+              >
+                Try direct OpenFDA lookup for &ldquo;{query.trim()}&rdquo;
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {liveHits.map((hit, idx) => (
+                  <Link
+                    key={`${hit.name}-${idx}`}
+                    href={`/drugs/lookup?name=${encodeURIComponent(hit.name)}${
+                      hit.rxcui ? `&rxcui=${encodeURIComponent(hit.rxcui)}` : ""
+                    }`}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-teal-500 hover:bg-muted/60"
+                  >
+                    <span className="truncate">{hit.name}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                      {hit.rxcui ? `RxCUI ${hit.rxcui}` : "Lookup →"}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   );

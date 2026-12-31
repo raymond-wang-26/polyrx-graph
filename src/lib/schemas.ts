@@ -101,8 +101,17 @@ export const AnalyzeApiResponseSchema = AnalysisResultSchema.extend({
         rxcui: z.string().nullable(),
         source: z.enum(["rxnorm", "unmapped_supplement", "unknown"]),
         hasFdaLabel: z.boolean(),
+        activeIngredients: z.array(z.string()).optional(),
       })
     ),
+    duplicateIngredients: z
+      .array(
+        z.object({
+          ingredient: z.string(),
+          items: z.array(z.string()),
+        })
+      )
+      .optional(),
   }),
 });
 

@@ -282,6 +282,14 @@ export function SummaryBrief({ analysis }: SummaryBriefProps) {
                 <span className="font-semibold text-foreground">
                   {src.normalizedName || src.name}
                 </span>
+                {src.activeIngredients &&
+                  src.activeIngredients.length > 0 &&
+                  src.activeIngredients.join(", ").toLowerCase() !==
+                    (src.normalizedName || src.name).toLowerCase() && (
+                    <span className="text-muted-foreground">
+                      ({src.activeIngredients.join(", ")})
+                    </span>
+                  )}
                 {src.rxcui ? (
                   <Badge variant="none">RxCUI {src.rxcui}</Badge>
                 ) : src.source === "unmapped_supplement" ? (

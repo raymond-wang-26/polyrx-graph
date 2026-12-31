@@ -91,10 +91,29 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Step 1: Normalize drug names via RxNorm in parallel
+  // Step 1: Normalize drug names and resolve active ingredients via RxNorm
   const normalizedItems = await Promise.all(
     uniqueItems.map((item) => normalizeDrugName(item))
   );
+
+  // Detect duplicate active ingredients across different brand/combination products
+  const ingredientToItems = new Map<string, { label: string; items: string[] }>();
+  for (const item of normalizedItems) {
+    for (const ingredient of item.activeIngredients) {
+      const key = ingredient.toLowerCase();
+      const existing = ingredientToItems.get(key);
+      if (existing) {
+        if (!existing.items.includes(item.name)) {
+          existing.items.push(item.name);
+        }
+      } else {
+        ingredientToItems.set(key, { label: ingredient, items: [item.name] });
+      }
+    }
+  }
+  const duplicateIngredients = [...ingredientToItems.values()]
+    .filter((entry) => entry.items.length >= 2)
+    .map((entry) => ({ ingredient: entry.label, items: entry.items }));
 
   const demoMode = process.env.DEMO_MODE?.toLowerCase() === "true";
   const hasGeminiKey = isConfiguredApiKey(process.env.GEMINI_API_KEY);
@@ -107,6 +126,7 @@ export async function POST(req: NextRequest) {
       rxcui: item.rxcui,
       source: item.source,
       hasFdaLabel: false,
+      activeIngredients: item.activeIngredients,
     }));
 
     const fixture = buildDemoFallbackResult(uniqueItems, context, sources);
@@ -122,25 +142,33 @@ export async function POST(req: NextRequest) {
           ? "DEMO_MODE is enabled — displaying curated interaction fixtures without calling Gemini."
           : "No GEMINI_API_KEY detected in server environment — displaying curated demo fixtures. Add a key in .env.local for live OpenFDA + Gemini analysis.",
         sources,
+        duplicateIngredients,
       },
     };
     setCached(cacheKey, response, 1000 * 60 * 10);
     return NextResponse.json(response);
   }
 
-  // Step 2: Fetch OpenFDA excerpts in parallel for mapped / non-supplement drugs
+  // Step 2: Fetch OpenFDA excerpts in parallel (prefer resolved generic ingredient for brand names)
   const excerpts = await Promise.all(
-    normalizedItems.map((item) =>
-      item.source === "unmapped_supplement"
-        ? Promise.resolve({
-            drugName: item.name,
-            found: false,
-            drugInteractions: "",
-            warnings: "",
-            clinicalPharmacology: "",
-          })
-        : fetchOpenFdaExcerpt(item.normalizedName || item.name)
-    )
+    normalizedItems.map(async (item) => {
+      if (item.source === "unmapped_supplement") {
+        return {
+          drugName: item.name,
+          found: false,
+          drugInteractions: "",
+          warnings: "",
+          clinicalPharmacology: "",
+        };
+      }
+      const primaryQuery = item.activeIngredients[0] || item.normalizedName || item.name;
+      const primaryExcerpt = await fetchOpenFdaExcerpt(primaryQuery);
+      if (primaryExcerpt.found || primaryQuery.toLowerCase() === item.name.toLowerCase()) {
+        return { ...primaryExcerpt, drugName: item.name };
+      }
+      const fallbackExcerpt = await fetchOpenFdaExcerpt(item.normalizedName || item.name);
+      return { ...fallbackExcerpt, drugName: item.name };
+    })
   );
 
   const sources = normalizedItems.map((item, idx) => ({
@@ -149,6 +177,7 @@ export async function POST(req: NextRequest) {
     rxcui: item.rxcui,
     source: item.source,
     hasFdaLabel: excerpts[idx]?.found ?? false,
+    activeIngredients: item.activeIngredients,
   }));
 
   // Step 3: Run grounded Gemini Flash structured analysis
@@ -168,6 +197,7 @@ export async function POST(req: NextRequest) {
         analyzedAt: new Date().toISOString(),
         contextApplied: context,
         sources,
+        duplicateIngredients,
       },
     };
 
@@ -189,6 +219,7 @@ export async function POST(req: NextRequest) {
         contextApplied: context,
         notice: extractErrorNotice(err),
         sources,
+        duplicateIngredients,
       },
     };
 

@@ -7,6 +7,7 @@ export interface NormalizedItem {
   normalizedName: string;
   rxcui: string | null;
   source: "rxnorm" | "unmapped_supplement" | "unknown";
+  activeIngredients: string[];
 }
 
 const KNOWN_SUPPLEMENT_SET = new Set(
@@ -57,6 +58,42 @@ function titleCase(str: string): string {
     .join(" ");
 }
 
+async function resolveActiveIngredients(rxcui: string): Promise<string[]> {
+  try {
+    const url = `https://rxnav.nlm.nih.gov/REST/rxcui/${encodeURIComponent(
+      rxcui
+    )}/related.json?tty=IN`;
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(4000),
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      relatedGroup?: {
+        conceptGroup?: Array<{
+          conceptProperties?: Array<{ name?: string }>;
+        }>;
+      };
+    };
+    const seen = new Set<string>();
+    const ingredients: string[] = [];
+    for (const group of data.relatedGroup?.conceptGroup ?? []) {
+      for (const prop of group.conceptProperties ?? []) {
+        const raw = prop.name?.trim();
+        if (!raw) continue;
+        const formatted = titleCase(raw);
+        const key = formatted.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        ingredients.push(formatted);
+      }
+    }
+    return ingredients;
+  } catch {
+    return [];
+  }
+}
+
 export async function normalizeDrugName(name: string): Promise<NormalizedItem> {
   const cleaned = name.trim();
   const cacheKey = `rxnorm::exact::${cleaned.toLowerCase()}`;
@@ -70,6 +107,7 @@ export async function normalizeDrugName(name: string): Promise<NormalizedItem> {
       normalizedName: titleCase(cleaned),
       rxcui: null,
       source: "unmapped_supplement",
+      activeIngredients: [titleCase(cleaned)],
     };
     setCached(cacheKey, result, 1000 * 60 * 60 * 6);
     return result;
@@ -90,11 +128,16 @@ export async function normalizeDrugName(name: string): Promise<NormalizedItem> {
       };
       const rxcui = data.idGroup?.rxnormId?.[0] ?? null;
       if (rxcui) {
+        const activeIngredients = await resolveActiveIngredients(rxcui);
         const result: NormalizedItem = {
           name: cleaned,
           normalizedName: titleCase(data.idGroup?.name || cleaned),
           rxcui,
           source: "rxnorm",
+          activeIngredients:
+            activeIngredients.length > 0
+              ? activeIngredients
+              : [titleCase(cleaned)],
         };
         setCached(cacheKey, result, 1000 * 60 * 60 * 24);
         return result;
@@ -109,6 +152,7 @@ export async function normalizeDrugName(name: string): Promise<NormalizedItem> {
     normalizedName: titleCase(cleaned),
     rxcui: null,
     source: isLikelySupplement(cleaned) ? "unmapped_supplement" : "unknown",
+    activeIngredients: [],
   };
   setCached(cacheKey, fallbackResult, 1000 * 60 * 10);
   return fallbackResult;

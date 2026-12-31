@@ -203,6 +203,31 @@ export function PolyRxWorkspace() {
               </div>
             )}
 
+            {/* Duplicate Active Ingredient Alert */}
+            {analysis.meta.duplicateIngredients &&
+              analysis.meta.duplicateIngredients.length > 0 && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-950 dark:border-red-500/40 dark:bg-red-950/50 dark:text-red-100"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <div className="flex flex-col gap-1">
+                    <span className="font-semibold">
+                      Duplicate active ingredient detected
+                    </span>
+                    <ul className="space-y-0.5 text-xs leading-relaxed">
+                      {analysis.meta.duplicateIngredients.map((dup) => (
+                        <li key={dup.ingredient}>
+                          <strong>{dup.items.join(" + ")}</strong> both contain{" "}
+                          <strong>{dup.ingredient}</strong> — doubling up can
+                          raise overdose risk.
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
             {/* KPI Strip */}
             {counts && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -90,6 +90,7 @@ export async function analyzeWithGemini(
       id: makeDrugId(item.normalizedName || item.name),
       inputName: item.name,
       normalizedName: item.normalizedName,
+      activeIngredients: item.activeIngredients,
       rxcui: item.rxcui,
       source: item.source,
       fdaLabelFound: fda?.found ?? false,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import {
+  Activity,
   BellRing,
   BookOpen,
   Info,
@@ -20,6 +21,7 @@ const THEME_EVENT = "polyrx-theme-change";
 
 const NAV_ITEMS = [
   { href: "/", label: "Explorer", icon: Network },
+  { href: "/compare", label: "Side Effects", icon: Activity },
   { href: "/drugs", label: "Drug Library", icon: Pill },
   { href: "/alerts", label: "Safety Alerts", icon: BellRing },
   { href: "/guides", label: "Guides", icon: BookOpen },

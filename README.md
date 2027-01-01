@@ -25,6 +25,7 @@ Patients managing multiple prescriptions and supplements—along with caregivers
 - **Side-panel clinical inspector:** Clicking any edge reveals the grounded OpenFDA label excerpt, Gemini mechanism summary (e.g., metabolic/pharmacodynamic link), practical timing notes, and source citations.
 - **Exportable summary brief:** Clean copy/print view of key flags and doctor questions.
 - **Duplicate active ingredient detector:** Resolves brand names to generic active ingredients via RxNorm (`tty=IN`) and flags overlapping products (e.g., `Motrin + Advil` → both contain **Ibuprofen**).
+- **Side-Effect Signal Comparator (`/compare`):** Compare normalized **OpenFDA FAERS** adverse-event reporting shares (%) across 2–4 similar medications with sex/age filters, grouped bar charts, heatmaps, searchable MedDRA ↔ Plain English table, and optional Gemini grouping.
 - **Drug & Supplement Reference Library (`/drugs`):** Searchable A–Z directory of 290+ curated prescription, OTC, and supplement profiles—plus **live NIH/FDA lookup (`/drugs/lookup`)** for any U.S. medication—enriched with **NIH MedlinePlus Connect**, **DailyMed FDA labels**, OpenFDA label sections, and **OpenFDA FAERS** top reported adverse events.
 - **About PolyRx (`/about`):** Site overview, step-by-step usage guide, data-source grounding table, privacy posture, and safety limitations.
 - **FDA Safety Alerts & Recalls (`/alerts`):** Live cached feed aggregating **FDA MedWatch RSS** safety alerts and **OpenFDA Drug Enforcement** recall notices with Class I/II/III filtering.

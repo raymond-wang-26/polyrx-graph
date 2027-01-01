@@ -72,16 +72,28 @@ export function DrugProfileView({ drug }: DrugProfileViewProps) {
           <ArrowLeft className="h-4 w-4" />
           Back to Drug Library
         </Link>
-        <Button asChild size="sm">
-          <Link
-            href={`/?add=${encodeURIComponent(
-              [drug.name, ...drug.compareWith.slice(0, 2)].join(",")
-            )}`}
-          >
-            <Network className="h-4 w-4" />
-            Analyze in Explorer
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link
+              href={`/compare?drugs=${encodeURIComponent(
+                [drug.name, ...drug.compareWith.slice(0, 1)].join(",")
+              )}`}
+            >
+              <Activity className="h-4 w-4" />
+              Compare Side Effects
+            </Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link
+              href={`/?add=${encodeURIComponent(
+                [drug.name, ...drug.compareWith.slice(0, 2)].join(",")
+              )}`}
+            >
+              <Network className="h-4 w-4" />
+              Analyze in Explorer
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Hero card */}

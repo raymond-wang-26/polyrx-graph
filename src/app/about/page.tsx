@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
   BellRing,
   BookOpen,
@@ -37,6 +38,14 @@ const PILLARS = [
     description:
       "Enter 2–10 prescriptions, OTC drugs, or supplements to map severity links, detect duplicate active ingredients, inspect FDA label excerpts, and export a pharmacist checklist.",
     cta: "Open Explorer",
+  },
+  {
+    href: "/compare",
+    icon: Activity,
+    title: "Side-Effect Comparator",
+    description:
+      "Compare normalized OpenFDA FAERS adverse-event reporting shares (%) across 2–4 similar medications with sex/age filters, grouped bar charts, heatmaps, and plain-English MedDRA labels.",
+    cta: "Compare Side Effects",
   },
   {
     href: "/drugs",
@@ -174,7 +183,7 @@ export default function AboutPage() {
               What You Can Do on PolyRx
             </h2>
             <p className="text-sm text-muted-foreground">
-              Four connected tools designed to work seamlessly together.
+              Five connected tools designed to work seamlessly together.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
